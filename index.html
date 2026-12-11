@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess-Playing Robot</title>
+<meta name="claude:search" content="A one-page project README for a chess-playing robot arm built for a robotics course final project, covering perception, kinematics, testing, results and how to run it, with videos, plots and tables. Styled like a 1990s desktop operating system: a menu bar, gray pinstriped window title bars and small document windows for each picture, on a wood-toned checkerboard desktop. Also a GitHub-style README, project page or robotics portfolio page.">
+<style>
+@font-face{font-family:"Pixelify Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/pixelify-sans-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Pixelify Sans";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/pixelify-sans-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Pixelify Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/pixelify-sans-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ibm-plex-sans-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ibm-plex-sans-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"IBM Plex Sans";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:light dark;--desk1:light-dark(#d8c09c,#2c2119);--desk2:light-dark(#ceb48e,#251b14);--plat:light-dark(#dedede,#3a3a3a);--hi:light-dark(#ffffff,#5a5a5a);--lo:light-dark(#8c8c8c,#1c1c1c);--stripe:light-dark(#a9a9a9,#2a2a2a);--paper:light-dark(#ffffff,#1b1917);--ink:light-dark(#141414,#ece5da);--mute:light-dark(#555049,#b5ac9e);--rule:light-dark(#cfcac2,#3b3631);--wood:light-dark(#87521f,#e3a868);--felt:light-dark(#2f6a2c,#86c475);--code:light-dark(#f5efe4,#25211c);--edge:#000}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16.5px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;background:repeating-conic-gradient(var(--desk1) 0 25%,var(--desk2) 0 50%) 0 0/72px 72px}
+h1,h2{font-family:"Pixelify Sans",monospace;font-weight:600;line-height:1.05;margin:0}
+h3{font-size:19px;line-height:1.3;margin:28px 0 8px}
+p{margin:0 0 14px}a{color:var(--wood);text-underline-offset:3px}img,video,svg{display:block;max-width:100%}
+code,pre,kbd{font-family:"IBM Plex Mono",monospace;font-size:.88em}code{background:var(--code);border:1px solid var(--rule);padding:0 5px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:44px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0!important;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.menubar{position:sticky;top:0;z-index:10;background:var(--plat);border-bottom:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--hi);display:flex;align-items:stretch;gap:2px;padding:0 10px;font:600 15px/1 "Pixelify Sans",monospace;overflow-x:auto;scrollbar-width:none}
+.menubar a,.menubar span{flex:none;display:flex;align-items:center;padding:0 11px;min-height:40px;color:var(--ink);text-decoration:none}
+.menubar .app{font-weight:700;font-size:16px}
+.menubar .app i{font-style:normal;font-size:20px;margin-right:6px}
+.menubar a:hover,.menubar a:focus-visible,.menubar a.on{background:var(--ink);color:var(--paper);outline:none}
+.menubar .end{margin-left:auto;color:var(--mute);font-weight:400}
+@media(max-width:900px){.menubar{position:static}}
+.win{border:1px solid var(--edge);background:var(--plat);box-shadow:inset 1px 1px 0 var(--hi),inset -1px -1px 0 var(--lo),3px 3px 0 rgba(0,0,0,.4)}
+.bar{display:flex;align-items:center;gap:8px;height:24px;padding:0 6px;margin:3px 3px 0;background:repeating-linear-gradient(var(--plat) 0 2px,var(--stripe) 2px 3px) 0 6px/100% 13px no-repeat,var(--plat)}
+.bar .box{flex:none;width:13px;height:13px;border:1px solid var(--edge);background:var(--plat);box-shadow:inset 1px 1px 0 var(--hi),inset -1px -1px 0 var(--lo)}
+.bar .t{margin:0 auto;padding:0 10px;background:var(--plat);font:600 14px/24px "Pixelify Sans",monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pane{background:var(--paper);border:1px solid var(--edge);margin:4px 5px 5px;box-shadow:inset 1px 1px 0 var(--lo)}
+main.win{max-width:1060px;margin:28px auto 22px}
+@media(max-width:1100px){main.win{margin:16px 10px}}
+.doc{padding:clamp(18px,4.5vw,52px)}
+</style>
+<nav class="menubar" aria-label="Sections">
+  <span class="app"><i aria-hidden="true">♞</i>Chess Robot</span>
+  <a href="#abstract">Abstract</a><a href="#system">System</a><a href="#perception">Perception</a><a href="#kinematics">Kinematics</a><a href="#testing">Testing</a><a href="#results">Results</a><a href="#conclusion">Conclusion</a><a href="#running">Running it</a>
+  <span class="end" id="clock">Team 10</span>
+</nav>
+
+<main class="win">
+  <div class="bar"><span class="box" aria-hidden="true"></span><span class="t">README.md — Chess-Playing Robot</span><span class="box" aria-hidden="true"></span></div>
+  <div class="pane doc">
+
+<style>
+.doc h1{font-size:clamp(38px,6vw,58px);margin-bottom:12px}
+.sub{color:var(--mute);margin-bottom:14px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px}
+.badges span{display:inline-flex;border:1px solid var(--edge);font:12.5px/1 "IBM Plex Mono",monospace}
+.badges b{font-weight:600;background:#2b2b2b;color:#fff;padding:5px 7px}
+.badges em{font-style:normal;background:#87521f;color:#fff;padding:5px 7px}
+.badges span:nth-child(5n+2) em{background:#3f6e8a}.badges span:nth-child(5n+3) em{background:#2f6a2c}.badges span:nth-child(5n+4) em{background:#7b4a8c}.badges span:nth-child(5n+5) em{background:#8a5f12}
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(18px,3vw,36px);align-items:start}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.mini{border:1px solid var(--edge);background:var(--plat);box-shadow:inset 1px 1px 0 var(--hi),inset -1px -1px 0 var(--lo),2px 2px 0 rgba(0,0,0,.35)}
+.mini .bar{height:20px;margin:2px 2px 0}.mini .bar .t{font-size:13px;line-height:20px}.mini .bar .box{width:11px;height:11px}
+.mini .in{background:#fff;border:1px solid var(--edge);margin:3px 4px 4px;overflow:hidden}
+.mini .in.black{background:#000}
+.mini img,.mini video{width:100%;height:auto}
+figure{margin:0}figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.45}
+.lead{font-size:18.5px;line-height:1.55}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 4px}
+th,td{text-align:left;padding:8px 11px;border:1px solid var(--rule);vertical-align:top}
+thead th{background:var(--plat);border-color:var(--edge);font-weight:600;box-shadow:inset 1px 1px 0 var(--hi)}
+td.n{font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.toc{border:1px solid var(--rule);background:var(--code);padding:12px 16px;margin:28px 0 8px;font-size:15.5px}
+.toc b{font-family:"Pixelify Sans",monospace;font-size:17px;font-weight:600}
+.toc ol{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 18px}
+.toc li{margin:0}
+.toc a{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;padding:2px 0}
+.toc a i{flex:none;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--edge);font:normal 24px/1 "DejaVu Sans","Segoe UI Symbol",serif;font-variant-emoji:text;background:#ecd5ad;color:#5a3216;box-shadow:inset 1px 1px 0 rgba(255,255,255,.45),inset -1px -1px 0 rgba(0,0,0,.25);transition:transform .15s,box-shadow .15s}
+.toc li:nth-child(4n+2) a i,.toc li:nth-child(4n+3) a i{background:#a87a4f;color:#fff3dc}
+.toc a span{border-bottom:1px dotted transparent}
+.toc a:hover span,.toc a:focus-visible span{border-bottom-color:currentColor}
+.toc a:hover i,.toc a:focus-visible i{transform:translate(-2px,-2px);box-shadow:inset 1px 1px 0 rgba(255,255,255,.45),2px 2px 0 var(--edge)}
+.toc a:focus-visible{outline:2px solid var(--wood);outline-offset:2px}
+</style>
+    <h1>Chess-Playing Robot</h1>
+    <p class="sub">ROB-GY 6003 Foundations of Robotics · Final Project · Team 10 · NYU Tandon School of Engineering · December 11, 2026<br><b style="color:var(--ink)">Adolphus Adams, Skyler Chaikin, Dominic Sangster</b></p>
+    <div class="badges" aria-label="Built with">
+      <span><b>arm</b><em>SO-101, 5 joints</em></span><span><b>middleware</b><em>ROS 2</em></span><span><b>vision</b><em>OpenCV + ArUco</em></span><span><b>engine</b><em>Stockfish</em></span><span><b>code</b><em>Python</em></span>
+    </div>
+    <div class="hero">
+      <figure class="mini"><div class="bar"><span class="box"></span><span class="t">robot.jpg</span><span class="box"></span></div><div class="in"><img src="img/robot.jpg" alt="The SO-101 robot arm mounted beside a chess board with tan and brown pieces, under an aluminum frame that holds the overhead camera"></div></figure>
+      <div>
+        <p class="lead">We made a robotic system that uses an SO-101 robot arm to play chess against a person. One overhead camera reads the board, Stockfish picks the reply, and the arm plans and carries out the move.</p>
+        <nav class="toc" aria-label="Contents"><b>Contents</b>
+          <ol><li><a href="#abstract"><i aria-hidden="true">♔&#xFE0E;</i><span>Abstract</span></a></li><li><a href="#system"><i aria-hidden="true">♕&#xFE0E;</i><span>System overview</span></a></li><li><a href="#perception"><i aria-hidden="true">♗&#xFE0E;</i><span>Perception</span></a></li><li><a href="#kinematics"><i aria-hidden="true">♘&#xFE0E;</i><span>Kinematics and motion planning</span></a></li><li><a href="#testing"><i aria-hidden="true">♖&#xFE0E;</i><span>Testing</span></a></li><li><a href="#results"><i aria-hidden="true">♙&#xFE0E;</i><span>Results</span></a></li><li><a href="#conclusion"><i aria-hidden="true">♚&#xFE0E;</i><span>Conclusion</span></a></li><li><a href="#running"><i aria-hidden="true">♞&#xFE0E;</i><span>Running it</span></a></li><li><a href="#team"><i aria-hidden="true">♟&#xFE0E;</i><span>Team and references</span></a></li></ol>
+        </nav>
+      </div>
+    </div>
+
+<style>
+section{padding-top:44px}
+.doc h2{font-size:clamp(27px,3.6vw,34px);padding-bottom:8px;border-bottom:2px solid var(--ink);margin-bottom:18px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,32px);align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+ul.l,ol.l{padding-left:22px;margin:0 0 14px}ul.l li,ol.l li{margin-bottom:7px}
+.mt{margin-top:22px}
+</style>
+    <section id="abstract">
+      <h2>Abstract</h2>
+      <p>Chess is a game that requires seeing, deciding and precise movement, which makes it a good test for a robot working with a person, and it shows a person and a robot safely sharing one activity. These concepts can be applied to warehouse bin-picking and sorting, lab automation moving samples on a grid, assistive robots working alongside people, and teaching robotics and human–robot interaction. In our system, a person plays tan and a 5-joint SO-101 arm plays brown on a small physical board.</p>
+      <p>The perception model uses one USB camera looking straight down. Four raised ArUco tags locate the board in every frame, and each square is compared with a picture of the empty board to decide whether a piece is there. The team of each piece is read by averaging the colors around the edge of its top and its base, and changes between steady boards are turned into moves, captures, en passant and castling. The game engine (Stockfish) picks the robot's reply. The motion planner turns the move into a full path (down, grab, lift, carry, set down, let go, return home), solves inverse kinematics for every point with the gripper pointing down, checks the path against the board stands and the other pieces, and then streams it to the arm through ROS 2.</p>
+      <p>In diffuse light, perception labeled 378 of 384 squares correctly (98.4%), and all 96 pieces in our team-color test were assigned to the right team. The arm completed 97 of 100 repeated moves and 27 of 30 random moves. Harsh direct light and the outer squares of the board are the main remaining weak spots.</p>
+    </section>
+
+    <section id="system">
+      <h2>System Overview</h2>
+      <p>The robot works in three parts: see (perception), think (the game engine) and act (motion planning and the arm). Everything runs on the team's mini PC, and the perception page can be opened from any laptop on the network.</p>
+      <div class="two mt">
+        <div><figure class="mini"><div class="bar"><span class="box"></span><span class="t">software_architecture.png</span><span class="box"></span></div><div class="in"><img src="img/arch.png" alt="Software architecture diagram: overhead camera feeds perception, which sends the board to the game and Stockfish; the game sends the move and occupied squares to chess_move, which uses chess.yaml and commands the arm launch and the SO-101 arm"></div></figure>
+          <div class="scroll mt"><table class="stack">
+            <thead><tr><th>Module</th><th>Input</th><th>Output</th></tr></thead>
+            <tbody>
+              <tr><td><b>See</b> (perception)</td><td>Image from the camera; 4 ArUco tags around the board</td><td>Occupied squares, each piece's team, the person's last move</td></tr>
+              <tr><td><b>Think</b> (game engine)</td><td>Board state, whose turn it is</td><td>The piece's current square and its target square</td></tr>
+              <tr><td><b>Act</b> (motion planning)</td><td>Current square, target square, other pieces</td><td>Joint angles along the end-effector path</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div style="order:-1">
+          <h3 style="margin-top:0">One turn, start to finish</h3>
+          <ol class="l">
+            <li><b>The person moves.</b> Perception waits for the hand to leave and the board to be still, then logs the move.</li>
+            <li><b>Stockfish replies.</b> The game asks for the best moves and tries them in order.</li>
+            <li><b>The arm moves.</b> <code>chess_move</code> plans the whole path first; if a move can't be planned, the game tries Stockfish's next choice.</li>
+            <li><b>Perception checks.</b> It pauses while the arm moves, then confirms the board matches the planned move.</li>
+          </ol>
+        </div>
+      </div>
+      <p style="font-size:14px;color:var(--mute);margin-top:8px">Architecture colors: see (green), think (blue), act (red). Perception and the game run together in <code>live_board.py</code>; <code>chess_move</code> is a ROS 2 program.</p>
+    </section>
+
+<style>
+.zoom{cursor:zoom-in}
+.note{border:1px solid var(--edge);background:var(--paper);box-shadow:2px 2px 0 rgba(0,0,0,.35);padding:14px 16px 4px 58px;position:relative;margin:16px 0}
+.note::before{content:"i";position:absolute;left:14px;top:14px;width:28px;height:28px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:700 17px/1 "IBM Plex Mono",monospace}
+.note b:first-child{font-family:"Pixelify Sans",monospace;font-weight:600;font-size:17px}
+</style>
+    <section id="perception">
+      <h2>Perception</h2>
+      <p>Our perception model uses the overhead camera to recognize the game state of the board: which of the 64 squares hold a piece, whether each piece is tan or brown, and which move was just made. It has three stages: board localization, occupancy recognition, and team color with move logic. The perception model is interacted with through the webpage that streams the camera feed. On that page, you can toggle the tools, see the occupancy, and see the log.</p>
+      <div class="two mt">
+        <figure>
+          <div class="mini"><div class="bar"><span class="box"></span><span class="t">perception_live.mov</span><span class="box"></span></div><div class="in black"><video controls muted playsinline preload="metadata" poster="media/perception_live.jpg"><source src="media/perception_live.mp4" type="video/mp4"></video></div></div>
+          <figcaption>The live perception page while moves are played by hand (real time). Left: camera view. Right: top-down view, red circles on occupied squares. The log at the bottom records each move and capture as it happens.</figcaption>
+        </figure>
+        <figure>
+          <div class="mini"><div class="bar"><span class="box"></span><span class="t">topdown_2x.png</span><span class="box"></span></div><div class="in"><button class="zoom" data-full="img/topdown_hires.jpg" aria-label="Open the full-resolution top-down view" style="all:unset;display:block;cursor:zoom-in"><img src="img/topdown_hires_1200.jpg" alt="Top-down view of the test position: magenta tile outlines, red circles on the 32 occupied squares and green circles on the empty ones, a tan or brown dot above each piece, and each square's score in a white label"></button></div></div>
+          <figcaption>Full-resolution top-down view of our test position, from a saved snapshot. Red = occupied, green = empty, the label is the square's score, and the dot is the piece's team. Click to open it full size.</figcaption>
+        </figure>
+      </div>
+
+      <h3>1. Board localization and calibration</h3>
+      <ul class="l">
+        <li><b>Setup.</b> A USB camera looks straight down from 41.7 cm above the board. The board is 8 × 8 tiles of 2.5 cm, and the pieces are 4 cm tall with a square top that carries a symbol in the other team's color.</li>
+        <li><b>ArUco tags and homography.</b> Four ArUco tags sit on 4 cm risers just outside the board corners, the same height as the piece tops. Each frame, the code finds the tags and computes a homography from the image to the plane of the piece tops at 40 px per cm, so every piece top lands on its own square in a flat top-down view.</li>
+        <li><b>Height correction.</b> Board-level points (tile corners) sit 4 cm below that plane, so they are shifted toward the center using the camera height <i>H</i> = 41.7 cm and tag height <i>h</i> = 4 cm: <code>p′ = c + (p − c)(H − h)/(H − z)</code>.</li>
+        <li><b>Initialize perception.</b> This button on our webstream page locks white balance, sets exposure until the white squares read 180–225 out of 255, and averages 5 frames into the empty-board reference.</li>
+      </ul>
+
+      <h3>2. Occupancy recognition</h3>
+      <p>A square is occupied when its middle looks different from the same square on the empty board by more than a threshold. The score compares the middle of the square with its own four corners, so a shadow over the whole square cancels out, and it weighs warmth (tan and brown pieces are warm, the black and white board is not) more than brightness. Testing showed two weak spots, shadows on dark squares and brown pieces on dark squares, so we added switchable features:</p>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Feature</th><th>What it does</th><th>Problem it targets</th></tr></thead>
+        <tbody>
+          <tr><td><b>1. Dark squares center brightness</b></td><td>On dark squares, the score counts in full only if the middle got brighter; a piece is brighter than a black tile, a shadow is not</td><td>Shadows on black tiles read as occupied</td></tr>
+          <tr><td><b>2. Neighboring squares light meter</b></td><td>Fits the current lighting from the corners of the surrounding 3 × 3 squares and converts the square back to the empty-board lighting</td><td>Uneven light and shadow edges</td></tr>
+          <tr><td><b>3. Piece outline tie breaker</b></td><td>For doubtful squares near the threshold, looks for the edge of a piece top in a ring around the middle</td><td>Squares just above or below the threshold</td></tr>
+          <tr><td><b>4. Move if hand appeared</b></td><td>Ignores a board change unless motion (a hand or the arm) was seen since the last steady board</td><td>Slow lighting drift logged as a move</td></tr>
+          <tr><td><b>5. Dark squares base check</b></td><td>Looks for a brown or tan piece base at board level on dark squares</td><td>Brown pieces on dark squares</td></tr>
+        </tbody>
+      </table></div>
+      <p class="mt"><b>Stable output.</b> Scores are averaged over several frames, and a square turns empty again only below 0.85 × the threshold, so it does not flicker. During a game, a square the game knows holds a piece stays occupied until its score drops below 40% of the threshold, and a change is passed on only after the board has been steady.</p>
+
+      <h3>3. Team color and move logic</h3>
+      <div class="two">
+        <div>
+          <ul class="l">
+            <li><b>Where the color is read.</b> A sample in the middle of the top reads mostly the symbol, which is the wrong team. The final version reads a ring wider than the top, through its solid corners and onto the piece's base, keeping only warm pixels. It works at any rotation of the piece.</li>
+            <li><b>Learning the two colors.</b> When a new game starts, the two groups of pieces are labeled by which is brighter (tan is lighter than brown), and each piece is then assigned to whichever learned color it is closest to.</li>
+            <li><b>Not a move.</b> Large or impossible changes mean a hand or the arm is in the way, so they are held instead of logged. Perception also pauses while the arm moves, then checks that the board matches the planned move.</li>
+          </ul>
+          <div class="scroll"><table>
+            <thead><tr><th>Squares emptied / filled</th><th>Logged as</th></tr></thead>
+            <tbody><tr><td class="n">1 / 1</td><td>Move</td></tr><tr><td class="n">1 / 0</td><td>Capture</td></tr><tr><td class="n">2 / 1</td><td>En passant</td></tr><tr><td class="n">2 / 2</td><td>Castling (king and rook)</td></tr></tbody>
+          </table></div>
+        </div>
+        <figure class="mini"><div class="bar"><span class="box"></span><span class="t">pieces.jpg</span><span class="box"></span></div><div class="in"><img src="img/pieces.jpg" alt="Tan and brown chess pieces with square tops, each engraved with a symbol in the other team's color" style="aspect-ratio:4/4.4;object-fit:cover"></div></figure>
+      </div>
+    </section>
+
+<style>
+.steps td:first-child{font:700 18px/1 "Pixelify Sans",monospace;text-align:center;width:44px}
+.steps code{font-size:.82em}
+</style>
+    <section id="kinematics">
+      <h2>Kinematics and Motion Planning</h2>
+      <p>Our 5-joint arm plans each move in full before it moves, then streams it to the arm through ROS 2. One program, <code>chess_move</code>, does the planning with plain Python functions.</p>
+      <figure class="mini mt"><div class="bar"><span class="box"></span><span class="t">pick_and_place.pict</span><span class="box"></span></div><div class="in"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 478" role="img" aria-labelledby="ppt">
+<title id="ppt">Side view of one move: the gripper comes down on the piece at the start square, grabs it, lifts it, carries it in an arc high enough to clear the other pieces, sets it down on the target square, lets go and goes back home.</title>
+<defs><pattern id="d50" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#fff"/><rect width="2" height="2" fill="#000"/><rect x="2" y="2" width="2" height="2" fill="#000"/></pattern><pattern id="d12" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><rect width="2" height="2" fill="#000"/></pattern><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#000"/></marker></defs>
+<style>.lab{font:20px "Pixelify Sans",monospace;fill:#000}.num{font:700 16px "Pixelify Sans",monospace;fill:#fff}</style>
+<rect width="1080" height="478" fill="#fff"/>
+<rect x="160" y="408" width="906" height="26" fill="url(#d12)" stroke="#000" stroke-width="2"/>
+<rect x="200" y="400" width="98" height="8" fill="#fff" stroke="#000" stroke-width="2"/>
+<rect x="304" y="400" width="98" height="8" fill="#000" stroke="#000" stroke-width="2"/>
+<rect x="408" y="400" width="98" height="8" fill="#fff" stroke="#000" stroke-width="2"/>
+<rect x="512" y="400" width="98" height="8" fill="#000" stroke="#000" stroke-width="2"/>
+<rect x="616" y="400" width="98" height="8" fill="#fff" stroke="#000" stroke-width="2"/>
+<rect x="720" y="400" width="98" height="8" fill="#000" stroke="#000" stroke-width="2"/>
+<rect x="824" y="400" width="98" height="8" fill="#fff" stroke="#000" stroke-width="2"/>
+<rect x="928" y="400" width="98" height="8" fill="#000" stroke="#000" stroke-width="2"/>
+<g fill="none" stroke="#000" stroke-width="2" stroke-dasharray="5 5"><path d="M213.0,400 L285.0,400 L277.0,382 L221.0,382 Z" fill="none"/><rect x="227.0" y="372" width="44" height="10" fill="none"/><rect x="236.0" y="296" width="26" height="76" fill="none"/><rect x="226.0" y="250" width="46" height="46" fill="none"/></g><text x="249.0" y="456" text-anchor="middle" class="lab">start</text>
+<g fill="none" stroke="#000" stroke-width="2" stroke-dasharray="5 5"><path d="M837.0,400 L909.0,400 L901.0,382 L845.0,382 Z" fill="none"/><rect x="851.0" y="372" width="44" height="10" fill="none"/><rect x="860.0" y="296" width="26" height="76" fill="none"/><rect x="850.0" y="250" width="46" height="46" fill="none"/></g><text x="873.0" y="456" text-anchor="middle" class="lab">target</text>
+<g stroke="#000" stroke-width="2.5">
+<g transform="translate(0,0)"><path d="M317.0,400 L389.0,400 L381.0,382 L325.0,382 Z" fill="#fff"/><rect x="331.0" y="372" width="44" height="10" fill="#fff"/><rect x="340.0" y="296" width="26" height="76" fill="#fff"/><rect x="330.0" y="250" width="46" height="46" fill="#fff"/><rect x="344.0" y="262" width="18" height="22" fill="url(#d50)" stroke="none"/></g>
+<g transform="translate(0,0)"><path d="M421.0,400 L493.0,400 L485.0,382 L429.0,382 Z" fill="url(#d50)"/><rect x="435.0" y="372" width="44" height="10" fill="url(#d50)"/><rect x="444.0" y="296" width="26" height="76" fill="url(#d50)"/><rect x="434.0" y="250" width="46" height="46" fill="url(#d50)"/><rect x="448.0" y="262" width="18" height="22" fill="#fff" stroke="none"/></g>
+<g transform="translate(0,0)"><path d="M629.0,400 L701.0,400 L693.0,382 L637.0,382 Z" fill="#fff"/><rect x="643.0" y="372" width="44" height="10" fill="#fff"/><rect x="652.0" y="296" width="26" height="76" fill="#fff"/><rect x="642.0" y="250" width="46" height="46" fill="#fff"/><rect x="656.0" y="262" width="18" height="22" fill="url(#d50)" stroke="none"/></g>
+<g transform="translate(0,0)"><path d="M733.0,400 L805.0,400 L797.0,382 L741.0,382 Z" fill="url(#d50)"/><rect x="747.0" y="372" width="44" height="10" fill="url(#d50)"/><rect x="756.0" y="296" width="26" height="76" fill="url(#d50)"/><rect x="746.0" y="250" width="46" height="46" fill="url(#d50)"/><rect x="760.0" y="262" width="18" height="22" fill="#fff" stroke="none"/></g>
+</g>
+<g fill="none" stroke="#000" stroke-width="2.5" stroke-dasharray="7 6">
+<line x1="249.0" y1="273" x2="249.0" y2="172" marker-end="url(#ah)"/>
+<polyline points="249.0,168.0 249.8,160.2 252.2,152.7 256.0,145.5 261.3,138.7 267.9,132.2 275.8,126.0 284.9,120.2 295.2,114.7 306.6,109.5 319.0,104.7 332.3,100.2 346.5,96.0 361.5,92.2 377.3,88.7 393.7,85.5 410.8,82.7 428.4,80.2 446.4,78.0 464.9,76.2 483.7,74.7 502.8,73.5 522.1,72.7 541.5,72.2 561.0,72.0 580.5,72.2 599.9,72.7 619.2,73.5 638.3,74.7 657.1,76.2 675.6,78.0 693.6,80.2 711.2,82.7 728.3,85.5 744.7,88.7 760.5,92.2 775.5,96.0 789.7,100.2 803.0,104.7 815.4,109.5 826.8,114.7 837.1,120.2 846.2,126.0 854.1,132.2 860.7,138.7 866.0,145.5 869.8,152.7 872.2,160.2 873.0,168.0" marker-end="url(#ah)"/>
+<line x1="873.0" y1="168" x2="873.0" y2="269" marker-end="url(#ah)"/>
+</g>
+<g stroke="#000" stroke-width="2.5"><g transform="translate(0,-201.0)"><path d="M525.0,400 L597.0,400 L589.0,382 L533.0,382 Z" fill="url(#d50)"/><rect x="539.0" y="372" width="44" height="10" fill="url(#d50)"/><rect x="548.0" y="296" width="26" height="76" fill="url(#d50)"/><rect x="538.0" y="250" width="46" height="46" fill="url(#d50)"/><rect x="552.0" y="262" width="18" height="22" fill="#fff" stroke="none"/></g></g>
+<path d="M545.0,12.0 L577.0,12.0 L607.0,0 L573.0,0 Z" fill="#000"/><rect x="519.0" y="10.0" width="84" height="32" fill="url(#d50)" stroke="#000" stroke-width="2"/><rect x="521.0" y="12.0" width="80" height="3" fill="#fff"/><rect x="527.0" y="42.0" width="11" height="58" fill="#000"/><rect x="584.0" y="42.0" width="11" height="58" fill="#000"/>
+<rect x="209.0" y="175" width="22" height="22" fill="#000"/><text x="220.0" y="192" text-anchor="middle" class="num">3</text><text x="201.0" y="192" class="lab" text-anchor="end">lift</text>
+<rect x="209.0" y="212" width="22" height="22" fill="#000"/><text x="220.0" y="229" text-anchor="middle" class="num">1</text><text x="201.0" y="229" class="lab" text-anchor="end">down</text>
+<rect x="209.0" y="242" width="22" height="22" fill="#000"/><text x="220.0" y="259" text-anchor="middle" class="num">2</text><text x="201.0" y="259" class="lab" text-anchor="end">grab</text>
+<rect x="627.0" y="51.0" width="22" height="22" fill="#000"/><text x="638.0" y="68.0" text-anchor="middle" class="num">4</text><text x="657.0" y="68.0" class="lab">carry above the other pieces</text>
+<rect x="889.0" y="212" width="22" height="22" fill="#000"/><text x="900.0" y="229" text-anchor="middle" class="num">5</text><text x="919.0" y="229" class="lab">down</text>
+<rect x="889.0" y="242" width="22" height="22" fill="#000"/><text x="900.0" y="259" text-anchor="middle" class="num">6</text><text x="919.0" y="259" class="lab">let go</text>
+<rect x="889.0" y="175" width="22" height="22" fill="#000"/><text x="900.0" y="192" text-anchor="middle" class="num">7</text><text x="919.0" y="192" class="lab">back home</text>
+</svg></div></figure>
+      <p style="font-size:14px;color:var(--mute);margin-top:8px">One move from the side. White pieces are tan, checkered pieces are brown. The arc is high enough that the carried piece clears the tops of the other pieces.</p>
+      <div class="scroll mt"><table class="stack steps">
+        <thead><tr><th>Step</th><th>What happens</th><th>Functions</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><b>Locate.</b> Turn the two squares into 3-D targets from the board calibration.</td><td><code>square()</code></td></tr>
+          <tr><td>2</td><td><b>Shape the path.</b> Down, grab, lift, carry, set down, let go, return home. Lifts drift slightly outward near the arm, the carry is an arc above the other pieces, and d8 and e8 slide in from the side.</td><td><code>lift_poses()</code> <code>slot_poses()</code></td></tr>
+          <tr><td>3</td><td><b>Solve inverse kinematics.</b> Every point on the path becomes joint angles, with the jaws lined up with the board and the gripper kept within 25° of vertical.</td><td><code>solve()</code> <code>_solve_pitch()</code></td></tr>
+          <tr><td>4</td><td><b>Check everything first.</b> Reachable, no joint jumps, clear of the tag stands and of the other pieces; if not, try another grip, up to 6 plans.</td><td><code>check_obstacles()</code> <code>check_pieces()</code> <code>plan()</code></td></tr>
+          <tr><td>5</td><td><b>Execute with feedback.</b> Stream at 20 Hz, slow down or wait if a joint lags, and stop if it falls too far behind.</td><td><code>Mover.follow()</code> <code>settle()</code> <code>grip()</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="two mt">
+        <figure>
+          <div class="mini"><div class="bar"><span class="box"></span><span class="t">arm_move.mov</span><span class="box"></span></div><div class="in black"><video controls muted playsinline preload="metadata" poster="media/arm_move_realtime.jpg"><source src="media/arm_move_realtime.mp4" type="video/mp4"></video></div></div>
+          <figcaption>One robot move during a game, real time, from the overhead camera. Perception shows "PAUSED: arm moving" while the arm lifts the piece, carries it above the others and sets it down, then checks the board.</figcaption>
+        </figure>
+        <figure>
+          <div class="mini"><div class="bar"><span class="box"></span><span class="t">coordinate_frames.png</span><span class="box"></span></div><div class="in"><img src="img/frames.jpg" alt="Simulation of the arm over the board with the board, robot base and end-effector coordinate frames drawn as axes"></div></div>
+          <figcaption>Coordinate frames in simulation.</figcaption>
+        </figure>
+      </div>
+      <h3>Coordinate frames</h3>
+      <ul class="l">
+        <li><b>Board {B}:</b> measured as distance from the a1 center. The homography warps camera images to a straight-down view of this frame.</li>
+        <li><b>Robot base {R}:</b> the fixed transform from the board to the robot base, T<sub>RB</sub>. The base does not move relative to the board or the camera, so no filter is needed.</li>
+        <li><b>End effector {E}:</b> the transform from the robot base to the gripper, T<sub>ER</sub>, from forward kinematics.</li>
+      </ul>
+      <p>Board size, position and yaw, the capture bin and the gripper dimensions are kept in one calibration file, <code>chess.yaml</code>.</p>
+      <h3>Collisions, captures and the game</h3>
+      <ul class="l">
+        <li><b>Collision checking.</b> The gripper's surface comes from the arm's MuJoCo meshes, and each piece is modeled as a base, stem and square head. Every step is checked against the occupied squares; the carried piece may overlap another piece by at most 3.2 mm in the model, and the gripper by 6.0 mm.</li>
+        <li><b>Captures.</b> The arm first takes the captured piece to a bin on the left side of the board, lets go of it above the bin, and then makes the move itself.</li>
+        <li><b>Talking to the game.</b> <code>chess_move</code> returns an exit code: <code>0</code> done, <code>1</code> stopped while moving, <code>3</code> the move cannot be planned (nothing moved, so the game tries Stockfish's next move), <code>4</code> the arm is not ready.</li>
+      </ul>
+    </section>
+
+<style>
+.board{display:grid;grid-template-columns:22px repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,auto) 22px;border:1px solid var(--edge);background:#5a3a1c;padding:6px;box-shadow:inset 0 0 0 2px #7a5230;max-width:420px;font:600 12px/1 "IBM Plex Mono",monospace;color:#f1dcb4}
+.board i{aspect-ratio:1;display:grid;place-items:center;position:relative}
+.board i.l{background:#ecd5ad}.board i.d{background:#a87a4f}
+.board b{width:66%;aspect-ratio:1;border-radius:50%;box-shadow:0 2px 2px rgba(0,0,0,.45)}
+.board b.tan{background:radial-gradient(circle at 35% 30%,#fff7e6,#e9c995 55%,#b98d55)}
+.board b.brown{background:radial-gradient(circle at 35% 30%,#a8754a,#6a3f1f 55%,#3a1f0c)}
+.board .lb{display:grid;place-items:center}
+</style>
+    <section id="testing">
+      <h2>Testing</h2>
+      <p>We tested perception and the arm separately, then together in full games. Perception tests used saved top-down snapshots scored offline, so every combination of features could be compared on exactly the same pictures.</p>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Round</th><th>Goal</th><th>Conditions</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td class="n">1</td><td>Find workable lighting</td><td>Good diffuse, diffuse + shadow, harsh light + shadow</td><td>Harsh light + shadow fails, so it is outside the operating range</td></tr>
+          <tr><td class="n">2</td><td>Choose the threshold</td><td>Diffuse light, with and without a shadow</td><td>At a threshold of 5, 23 squares wrong with no features vs. 3 with features 1–3; 6.5 chosen as the best common threshold</td></tr>
+          <tr><td class="n">3</td><td>Validate the settings</td><td>Center, edge and corner pieces; diffuse light and shadow</td><td>378 / 384 squares correct (98.4%)</td></tr>
+          <tr><td class="n">4</td><td>Live moves by hand</td><td>10 moves and a capture, feature 4 off</td><td>10 of 11 events logged correctly, including the captured piece's team</td></tr>
+          <tr><td class="n">5</td><td>Feature comparison and team color</td><td>Fixed position, 32 pieces, 3 snapshots (192 squares)</td><td>0 errors with features 1+2+3+5 at thresholds 3–4.5; 96 / 96 team colors</td></tr>
+          <tr><td class="n">6</td><td>Arm repeatability</td><td>100 consecutive moves between c5 and f4</td><td>97% success; failures on moves 57, 68 and 93</td></tr>
+          <tr><td class="n">7</td><td>Arm on random moves</td><td>3 sets of 10 randomly generated moves in sequence</td><td>90% success (27 of 30)</td></tr>
+          <tr><td class="n">8</td><td>Full games</td><td>Person vs. robot, perception and arm together</td><td>Longest game: 41 robot moves with only 3 errors that required human intervention; see the full game under Results</td></tr>
+        </tbody>
+      </table></div>
+      <div class="two mt">
+        <figure class="mini" style="max-width:440px"><div class="bar"><span class="box"></span><span class="t">test_position.board</span><span class="box"></span></div><div class="in" style="padding:10px;background:var(--plat)">
+          <div class="board" role="img" aria-label="Round 5 test position: 16 tan and 16 brown pieces spread over light and dark squares, edges and corners">
+            <span class="lb">8</span><i class="l" title="a8 tan"><b class="tan"></b></i><i class="d" title="b8 brown"><b class="brown"></b></i><i class="l" title="c8 tan"><b class="tan"></b></i><i class="d" title="d8 brown"><b class="brown"></b></i><i class="l" title="e8 brown"><b class="brown"></b></i><i class="d" title="f8"></i><i class="l" title="g8"></i><i class="d" title="h8 tan"><b class="tan"></b></i><span class="lb">7</span><i class="d" title="a7 brown"><b class="brown"></b></i><i class="l" title="b7 tan"><b class="tan"></b></i><i class="d" title="c7"></i><i class="l" title="d7"></i><i class="d" title="e7 brown"><b class="brown"></b></i><i class="l" title="f7 brown"><b class="brown"></b></i><i class="d" title="g7"></i><i class="l" title="h7 tan"><b class="tan"></b></i><span class="lb">6</span><i class="l" title="a6"></i><i class="d" title="b6"></i><i class="l" title="c6"></i><i class="d" title="d6"></i><i class="l" title="e6 brown"><b class="brown"></b></i><i class="d" title="f6"></i><i class="l" title="g6"></i><i class="d" title="h6"></i><span class="lb">5</span><i class="d" title="a5 brown"><b class="brown"></b></i><i class="l" title="b5"></i><i class="d" title="c5 brown"><b class="brown"></b></i><i class="l" title="d5 brown"><b class="brown"></b></i><i class="d" title="e5"></i><i class="l" title="f5"></i><i class="d" title="g5 tan"><b class="tan"></b></i><i class="l" title="h5 tan"><b class="tan"></b></i><span class="lb">4</span><i class="l" title="a4"></i><i class="d" title="b4"></i><i class="l" title="c4 brown"><b class="brown"></b></i><i class="d" title="d4"></i><i class="l" title="e4 tan"><b class="tan"></b></i><i class="d" title="f4 brown"><b class="brown"></b></i><i class="l" title="g4"></i><i class="d" title="h4 brown"><b class="brown"></b></i><span class="lb">3</span><i class="d" title="a3 brown"><b class="brown"></b></i><i class="l" title="b3"></i><i class="d" title="c3"></i><i class="l" title="d3 tan"><b class="tan"></b></i><i class="d" title="e3"></i><i class="l" title="f3 tan"><b class="tan"></b></i><i class="d" title="g3"></i><i class="l" title="h3"></i><span class="lb">2</span><i class="l" title="a2"></i><i class="d" title="b2 tan"><b class="tan"></b></i><i class="l" title="c2 tan"><b class="tan"></b></i><i class="d" title="d2"></i><i class="l" title="e2"></i><i class="d" title="f2"></i><i class="l" title="g2"></i><i class="d" title="h2 tan"><b class="tan"></b></i><span class="lb">1</span><i class="d" title="a1"></i><i class="l" title="b1 tan"><b class="tan"></b></i><i class="d" title="c1 brown"><b class="brown"></b></i><i class="l" title="d1 tan"><b class="tan"></b></i><i class="d" title="e1"></i><i class="l" title="f1 brown"><b class="brown"></b></i><i class="d" title="g1 tan"><b class="tan"></b></i><i class="l" title="h1"></i><span></span><span class="lb">a</span><span class="lb">b</span><span class="lb">c</span><span class="lb">d</span><span class="lb">e</span><span class="lb">f</span><span class="lb">g</span><span class="lb">h</span>
+          </div></div></figure>
+        <div>
+          <h3 style="margin-top:0">Round 5 test position</h3>
+          <p>16 tan and 16 brown pieces spread over light and dark squares, edges and corners, photographed three times. This is the position in the top-down view under Perception.</p>
+          <h3>How the perception tests worked</h3>
+          <ul class="l">
+            <li><b>Snapshots.</b> Each trial placed pieces on light and dark squares and saved top-down snapshots from the live page.</li>
+            <li><b>Offline scoring.</b> A script scored every snapshot against the empty-board reference for every on/off combination of the features, counting missed pieces and false pieces.</li>
+            <li><b>Honest threshold.</b> On the round 3 data, 9.5 would have given fewer errors, but we kept 6.5, because a threshold picked from the data being reported is not a validation.</li>
+          </ul>
+          <h3>How the arm tests worked</h3>
+          <ul class="l">
+            <li><b>Repeated move.</b> The same piece moved back and forth between c5 and f4, 100 times in a row.</li>
+            <li><b>Random moves.</b> Three sets of 10 randomly generated moves, run in sequence.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.kpis div{border:1px solid var(--edge);background:var(--plat);box-shadow:inset 1px 1px 0 var(--hi),inset -1px -1px 0 var(--lo),2px 2px 0 rgba(0,0,0,.3);padding:12px 14px}
+.kpis b{display:block;font:600 clamp(30px,4vw,42px)/1 "Pixelify Sans",monospace;color:var(--felt)}
+.kpis span{display:block;font-size:14px;line-height:1.4;margin-top:6px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.game{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,32px);align-items:start}
+@media(max-width:760px){.game{grid-template-columns:minmax(0,1fr)}}
+.moves .in{padding:4px 0 0}.moves table{margin:0;font:15px/1.3 "IBM Plex Mono",monospace}.moves th{font:600 13px "IBM Plex Sans",sans-serif}.moves td,.moves th{border-width:0 0 1px;padding:5px 12px}.moves tbody tr:nth-child(odd){background:#f4ecdc}.moves td:first-child{color:#777;width:2.5em}.moves td:last-child{font-weight:600}.moves p{margin:0;padding:10px 12px;font-size:14px;color:#444;background:#fff}
+.moves .in{color:#141414}
+#results .two:has(.note)>div{display:contents}
+#results .two .note{grid-column:1/-1;margin:0}
+</style>
+    <section id="results">
+      <h2>Results</h2>
+      <div class="kpis">
+        <div><b>97%</b><span>repeated move between c5 and f4 (97 of 100)</span></div>
+        <div><b>90%</b><span>random moves, 3 sets of 10 (27 of 30)</span></div>
+        <div><b>41</b><span>robot moves in our longest game, with only 3 errors that required human intervention</span></div>
+        <div><b>98.4%</b><span>squares correct in diffuse light, with or without shadows</span></div>
+      </div>
+      <div class="game">
+        <figure>
+          <div class="mini"><div class="bar"><span class="box"></span><span class="t">full_game_16x.mov</span><span class="box"></span></div><div class="in black"><video controls muted playsinline loop preload="metadata" poster="media/robot_game_16x.jpg" data-auto><source src="media/robot_game_16x.mp4" type="video/mp4"></video></div></div>
+          <figcaption>A full game, person (tan) against robot (brown), from the overhead camera at 16× speed. The counter goes up each time the arm starts a move and shows the move it is making. The video ends during the robot's 14th move, castling queenside.</figcaption>
+        </figure>
+        <div class="mini moves"><div class="bar"><span class="box"></span><span class="t">game.pgn</span><span class="box"></span></div><div class="in">
+          <table><thead><tr><th></th><th>Tan (person)</th><th>Brown (robot)</th></tr></thead><tbody><tr><td>1.</td><td>e4</td><td>c6</td></tr><tr><td>2.</td><td>Nf3</td><td>d5</td></tr><tr><td>3.</td><td>c4</td><td>dxe4</td></tr><tr><td>4.</td><td>Nd4</td><td>Qxd4</td></tr><tr><td>5.</td><td>d3</td><td>e5</td></tr><tr><td>6.</td><td>Be2</td><td>exd3</td></tr><tr><td>7.</td><td>Bxd3</td><td>e4</td></tr><tr><td>8.</td><td>Bc2</td><td>Qxd1+</td></tr><tr><td>9.</td><td>Bxd1</td><td>Nf6</td></tr><tr><td>10.</td><td>O-O</td><td>Be6</td></tr><tr><td>11.</td><td>b3</td><td>Nbd7</td></tr><tr><td>12.</td><td>Nc3</td><td>Bd6</td></tr><tr><td>13.</td><td>Bc2</td><td>Be5</td></tr><tr><td>14.</td><td>Bb2</td><td>O-O-O</td></tr></tbody></table>
+          <p>14 robot moves, including 4 captures (each taken piece goes to the bin first), a check and castling.</p>
+        </div></div>
+      </div>
+      <div class="two mt">
+        <figure><div class="mini"><div class="bar"><span class="box"></span><span class="t">feature_effect.png</span><span class="box"></span></div><div class="in"><img src="img/fig_switch.png" alt="Bar chart of how much each occupancy feature changes the number of errors: features 1 and 5 each remove 3.75 errors, feature 2 removes 2.25, feature 3 removes 0.75, feature 6 adds 0.5"></div></div><figcaption>Effect of each occupancy feature on errors, on the same snapshots. Features 1 (dark square brightness) and 5 (dark square base) help most; feature 6 (light square base) slightly hurts, so it is left off.</figcaption></figure>
+        <figure><div class="mini"><div class="bar"><span class="box"></span><span class="t">lighting.png</span><span class="box"></span></div><div class="in"><img src="img/fig_lighting.png" alt="Bar chart of separation margin by lighting condition. No features: -1.6, -2.6, -10.4. All features 1 + 2 + 3 + 5: +3.1, +6.9, -8.8 for good diffuse, diffuse with shadow, and harsh light with shadow"></div></div><figcaption>Lighting: above zero, a threshold exists that makes no errors. We retested with features 1 + 2 + 3 + 5 in the same conditions and got almost exactly the same numbers. Harsh light with a shadow made pieces and empty squares impossible to tell apart.</figcaption></figure>
+      </div>
+      <div class="two mt">
+        <figure><div class="mini"><div class="bar"><span class="box"></span><span class="t">errors_vs_threshold.png</span><span class="box"></span></div><div class="in"><img src="img/fig_threshold.png" alt="Errors out of 192 squares versus occupancy threshold for four feature combinations; with features 1, 2, 3 and 5 there are zero errors between thresholds 3 and 4.5"></div></div><figcaption>Errors out of 192 squares vs. threshold, on still snapshots. With features 1+2+3+5 there are no errors between 3 and 4.5.</figcaption></figure>
+        <div>
+          <figure><div class="mini"><div class="bar"><span class="box"></span><span class="t">team_color.png</span><span class="box"></span></div><div class="in"><img src="img/fig_team.png" alt="Team color results: reading only the ring on the top gives 90 of 96 correct; adding the base gives 96 of 96"></div></div><figcaption>Team color: reading only the top ring gave 90 of 96; adding the base color gave 96 of 96.</figcaption></figure>
+          <div class="note"><p><b>Why we ran at 6.5, not 3–4.5</b></p>
+            <p>The zero-error range comes from still frames, where perception has nothing but the picture. During a game it also uses the game: a square the game knows holds a piece stays occupied until its score drops below 40% of the threshold, and every change has to match a legal move. With that logic holding the real pieces, the higher threshold of 6.5 did better during games, with fewer false pieces from shadows, hands and the arm, while the zero-error threshold did better on still frames.</p>
+            <p>In these snapshots, the only square 6.5 misses on its own is a3 (score 5, a brown piece on a dark square next to a tag stand), and the 40% rule holds it.</p></div>
+          
+        </div>
+      </div>
+    </section>
+
+    <section id="conclusion">
+      <h2>Conclusion</h2>
+      <ul class="l">
+        <li><b>Comparing to an empty board works.</b> 98.4% of squares were correct in diffuse light, with or without shadows, using simple image features and no machine learning.</li>
+        <li><b>Lighting and edges are the weak spots.</b> Harsh light fails, and pieces on the outer squares lean in the camera view. Diffuse light and a higher camera would help.</li>
+        <li><b>Tracking the game state is enough.</b> We don't need to recognize each piece type. Occupancy and team color are enough; the move rules do the rest.</li>
+      </ul>
+      <h3>Limitations and next steps</h3>
+      <ul class="l">
+        <li><b>Lighting.</b> Harsh direct light is outside the operating range; the robot should run under diffuse room light.</li>
+        <li><b>Edge squares.</b> From 41.7 cm, a 4 cm piece near the edge leans in the image and can spill into a neighboring square. A higher camera, or piece tops without the contrasting symbol, would reduce this.</li>
+        <li><b>Arm reliability.</b> The arm fails a few moves in a hundred; the longest run without a failure was 24 moves.</li>
+        <li><b>Piece shapes.</b> Perception cannot recognize the 3-D shape of a piece, only whether a square is occupied and which team the piece belongs to. It knows which piece is which only by following the game from the starting position.</li>
+        <li><b>Hard-to-reach squares.</b> The arm has a very hard time reaching the pieces closest to it and the ones in the corners.</li>
+        <li><b>Speed and smoothness.</b> The arm moves fairly slowly and somewhat jerkily.</li>
+        <li><b>Recalibration.</b> Every time perception is recalibrated, the board has to be cleared for Initialize perception and then set up again.</li>
+        <li><b>More data.</b> More placements and lighting conditions would give a firmer error rate for perception.</li>
+      </ul>
+      <h3>Prior work vs. our approach</h3>
+      <p>Kołosowski, Wolniakowski and Miatliuk [1] built a collaborative robot that plays chess against a person, reading the board with a camera. It finds the board from the corners where squares meet [2], decides occupancy and piece color by thresholding the color of each square, and works out the move by comparing the board before and after the player's hand leaves. It was the closest prior system to ours, so we used it as our starting point: we kept its before-and-after move detection, and replaced corner finding and color thresholding with raised ArUco tags, an empty-board comparison and team colors learned at the start of each game, which held up better under our lighting and shadows.</p>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Step</th><th>Kołosowski et al. [1]</th><th>Our robot</th></tr></thead>
+        <tbody>
+          <tr><td>Localize board</td><td>Harris corners at square intersections [2]</td><td>4 raised ArUco tags outside the board [3]</td></tr>
+          <tr><td>Test occupancy</td><td>Color thresholding per square</td><td>Compare to an empty board</td></tr>
+          <tr><td>Identify team</td><td>Color thresholding per square</td><td>Learn each team's color at game start</td></tr>
+          <tr><td>Choose move</td><td>Compare before and after the hand leaves</td><td>Same</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+<style>
+.term{border:1px solid var(--edge);box-shadow:2px 2px 0 rgba(0,0,0,.35);margin:10px 0 16px}
+.term .bar{margin:2px 2px 0;height:20px}.term .bar .t{font-size:13px;line-height:20px}.term .bar .box{width:11px;height:11px}
+.term pre{margin:3px 4px 4px;background:#111;color:#d7f5c8;border:1px solid var(--edge);padding:14px 16px;font-size:14px;line-height:1.55}
+.term pre .c{color:#8aa184}
+.copy{float:right;font:600 13px/1 "Pixelify Sans",monospace;border:1px solid var(--edge);background:var(--plat);box-shadow:inset 1px 1px 0 var(--hi),inset -1px -1px 0 var(--lo);padding:6px 10px;min-height:30px;cursor:pointer;color:var(--ink)}
+.copy:active{box-shadow:inset 1px 1px 0 var(--lo)}
+.copy:focus-visible{outline:2px solid var(--wood);outline-offset:2px}
+</style>
+    <section id="running">
+      <h2>Running It</h2>
+      <p>Everything runs on the mini PC next to the board. Each terminal starts with the same three setup lines.</p>
+      <div class="term win"><div class="bar"><span class="box"></span><span class="t">Terminal</span><span class="box"></span></div><pre id="cmds"><button class="copy" data-copy="cmds">Copy</button><span class="c"># every terminal</span>
+conda activate ros_mujoco
+source /opt/ros/jazzy/setup.bash
+source ~/FOR26/SO101/ros_ws/install/setup.bash
+
+<span class="c"># terminal 1: the arm</span>
+ros2 launch so101_arm_control so101_arm.launch.py robot:=real enable_motors:=true
+
+<span class="c"># terminal 2: perception and the game (then open the page on port 8080)</span>
+cd ~/chessrobot &amp;&amp; python3 live_board.py --dev 1</pre></div>
+      <ol class="l">
+        <li>Clear the board and press <b>Initialize perception</b>.</li>
+        <li>Set up the pieces and press <b>New game</b>. You play tan; the robot plays brown, next to the arm.</li>
+        <li>Make your move and take your hand away. The panel under the buttons says whose turn it is and what the robot is doing.</li>
+      </ol>
+      <p><b>Starting from a position.</b> <code>--fen "&lt;position&gt;"</code> starts the game from any position instead of the normal start. Set the pieces up to match it and press New game. If it is brown's turn in the FEN, the robot moves first.</p>
+    </section>
+
+<style>
+.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:8px}
+.team div{border:1px solid var(--rule);padding:12px 14px;background:var(--code)}
+.team b{display:block;font:600 18px/1.2 "Pixelify Sans",monospace;margin-bottom:4px}
+.team span{font-size:14.5px;color:var(--mute)}
+@media(max-width:760px){.team{grid-template-columns:minmax(0,1fr)}}
+.refs{padding-left:22px;font-size:15px}.refs li{margin-bottom:8px}
+</style>
+    <section id="team">
+      <h2>Team and References</h2>
+      <div class="team">
+        <div><b>Skyler Chaikin</b><span>Headed perception: overhead camera, board state and move detection</span></div>
+        <div><b>Adolphus Adams</b><span>Headed kinematics and motion planning; camera and board frame construction</span></div>
+        <div><b>Dominic Sangster</b><span>CAD, hardware, camera and board frame construction, assisted with kinematics and perception</span></div>
+      </div>
+      <p style="color:var(--mute);font-size:15px">ROB-GY 6003 Foundations of Robotics, Prof. Christopher Clark, NYU Tandon School of Engineering, Fall 2026.</p>
+      <p class="lead" style="margin-top:6px">Thank you, Professor Clark, for being a fantastic professor during this course! We had a great time :D</p>
+      <h3>References</h3>
+      <ol class="refs">
+        <li>P. Kołosowski, A. Wolniakowski, and K. Miatliuk, "Collaborative robot system for playing chess," in Proc. 2020 Int. Conf. Mechatronic Systems and Materials (MSM), Białystok, Poland, 2020, pp. 1–6, doi: 10.1109/MSM49833.2020.9202398.</li>
+        <li>C. Harris and M. Stephens, "A combined corner and edge detector," in Proc. 4th Alvey Vision Conf., Manchester, U.K., 1988, pp. 147–151.</li>
+        <li>S. Garrido-Jurado, R. Muñoz-Salinas, F. J. Madrid-Cuevas, and M. J. Marín-Jiménez, "Automatic generation and detection of highly reliable fiducial markers under occlusion," Pattern Recognit., vol. 47, no. 6, pp. 2280–2292, 2014.</li>
+        <li>G. Bradski, "The OpenCV library," Dr. Dobb's J. Softw. Tools, vol. 25, no. 11, pp. 120–125, 2000.</li>
+      </ol>
+    </section>
+  </div>
+</main>
+<p style="text-align:center;font:14px 'Pixelify Sans',monospace;margin:0 0 30px;color:var(--ink)"><span style="background:var(--plat);border:1px solid var(--edge);padding:4px 10px">Team 10 · ROB-GY 6003 · NYU Tandon · Fall 2026</span></p>
+
+<style>
+.kt{max-width:480px;margin:0 auto 40px}
+@media(max-width:520px){.kt{margin:0 10px 30px}}
+.kt .pane{padding:14px 16px 16px}
+.kt h2{font-size:24px;margin-bottom:6px}
+.kt p{font-size:14.5px;color:var(--mute);margin-bottom:10px}
+.kt-b{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:1px solid var(--edge);background:#5a3a1c;padding:5px;box-shadow:inset 0 0 0 2px #7a5230}
+.kt-b button{all:unset;aspect-ratio:1;display:grid;place-items:center;cursor:pointer;font:600 13px/1 "IBM Plex Mono",monospace;position:relative}
+.kt-b .l{background:#ecd5ad;color:#5a3216}.kt-b .d{background:#a87a4f;color:#fff3dc}
+.kt-b .v{box-shadow:inset 0 0 0 100px rgba(47,106,44,.28)}
+.kt-b .c{font:24px/1 "DejaVu Sans","Segoe UI Symbol",serif;color:#000;box-shadow:inset 0 0 0 3px #000}
+.kt-b .n::after{content:"";width:30%;aspect-ratio:1;border-radius:50%;background:rgba(0,0,0,.4)}
+.kt-b button:focus-visible{outline:2px solid var(--wood);outline-offset:-3px;z-index:1}
+.kt-s{font:15px/1.4 "Pixelify Sans",monospace;margin:10px 0;min-height:1.4em}
+.kt-c{display:flex;gap:8px;flex-wrap:wrap}
+.kt-c button{font:600 13px/1 "Pixelify Sans",monospace;border:1px solid var(--edge);background:var(--plat);box-shadow:inset 1px 1px 0 var(--hi),inset -1px -1px 0 var(--lo);padding:6px 12px;min-height:32px;cursor:pointer;color:var(--ink)}
+.kt-c button:active{box-shadow:inset 1px 1px 0 var(--lo)}
+.kt-c button:disabled{color:var(--mute);cursor:default}
+.kt-c button:focus-visible{outline:2px solid var(--wood);outline-offset:2px}
+</style>
+<section class="win kt" aria-labelledby="kth">
+  <div class="bar"><span class="box" aria-hidden="true"></span><span class="t">knights_tour.app</span><span class="box" aria-hidden="true"></span></div>
+  <div class="pane">
+    <h2 id="kth">The Knight's Tour</h2>
+    <p>Can a knight visit every square exactly once? Click any square to place it, then click a dotted square to jump there.</p>
+    <div class="kt-b" id="ktb" role="group" aria-label="Knight's tour board"></div>
+    <div class="kt-s" id="kts" aria-live="polite"></div>
+    <div class="kt-c"><button id="ktu">Undo</button><button id="ktr">Restart</button><button id="ktv">Solve it for me</button></div>
+  </div>
+</section>
+
+<style>
+#lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:14px}
+#lb.open{display:flex}
+#lb .win{max-width:min(96vw,1400px);max-height:94vh;display:flex;flex-direction:column}
+#lb .scrollbox{overflow:auto;margin:4px 5px 5px;border:1px solid var(--edge);background:#fff}
+#lb .scrollbox img{max-width:none;width:auto}
+#lb .x{all:unset;cursor:pointer;width:13px;height:13px;border:1px solid var(--edge);background:var(--plat);box-shadow:inset 1px 1px 0 var(--hi),inset -1px -1px 0 var(--lo)}
+#lb .x:focus-visible{outline:2px solid var(--wood)}
+</style>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Full-size picture">
+  <div class="win"><div class="bar"><button class="x" id="lbx" aria-label="Close"></button><span class="t" id="lbt">topdown_2x.png</span><span class="box"></span></div>
+  <div class="scrollbox"><img id="lbi" alt="Full-resolution top-down view of the test position with each square's score"></div></div>
+</div>
+
+<script>
+{
+  const links=[...document.querySelectorAll('.menubar a')];
+  const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+  const pick=()=>{const y=innerHeight*.35;let i=-1;secs.forEach((s,j)=>{if(s&&s.getBoundingClientRect().top<=y)i=j});links.forEach((l,j)=>l.classList.toggle('on',j===i))};
+  addEventListener('scroll',pick,{passive:true});addEventListener('resize',pick);pick();
+  const clock=document.getElementById('clock');
+  const tick=()=>{const d=new Date();clock.textContent='Team 10   '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};
+  tick();setInterval(tick,20000);
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const auto=new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(e.isIntersecting){if(!still&&v.dataset.user!=='1')v.play().catch(()=>{})}else if(!v.paused)v.pause()}},{threshold:.5});
+  document.querySelectorAll('video[data-auto]').forEach(v=>{auto.observe(v);v.addEventListener('pause',()=>{const r=v.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)v.dataset.user='1'})});
+  const lb=document.getElementById('lb'),lbi=document.getElementById('lbi'),lbx=document.getElementById('lbx');
+  let back=null;
+  const close=()=>{lb.classList.remove('open');if(back)back.focus()};
+  document.querySelectorAll('.zoom').forEach(b=>b.addEventListener('click',()=>{back=b;lbi.src=b.dataset.full;lb.classList.add('open');lbx.focus()}));
+  lbx.addEventListener('click',close);
+  lb.addEventListener('click',e=>{if(e.target===lb)close()});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&lb.classList.contains('open'))close()});
+  {
+    const kb=document.getElementById('ktb'),ks=document.getElementById('kts'),ku=document.getElementById('ktu'),kr=document.getElementById('ktr'),kv=document.getElementById('ktv');
+    const D=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]];
+    const N=[...Array(64)].map((_,i)=>{const r=i>>3,c=i&7,o=[];for(const[a,b]of D){const R=r+a,C=c+b;if(R>=0&&R<8&&C>=0&&C<8)o.push(R*8+C)}return o});
+    const name=i=>'abcdefgh'[i&7]+(8-(i>>3));
+    let path=[],seen=new Array(64).fill(0),timer=null;
+    const base=[],cells=[];
+    for(let i=0;i<64;i++){const b=document.createElement('button');base[i]=((i>>3)+(i&7))%2?'d':'l';b.addEventListener('click',()=>tap(i));kb.appendChild(b);cells.push(b)}
+    const stop=()=>{if(timer){clearInterval(timer);timer=null}};
+    const render=()=>{
+      const last=path[path.length-1],legal=path.length?N[last].filter(j=>!seen[j]):[];
+      cells.forEach((b,i)=>{const k=seen[i],n=legal.includes(i);b.className=base[i]+(k?' v':'')+(i===last?' c':'')+(n?' n':'');b.textContent=i===last?'\u265E\uFE0E':k?k:'';b.setAttribute('aria-label',name(i)+(k?', move '+k:'')+(n?', can jump here':''))});
+      ks.textContent=!path.length?'Pick a starting square.':path.length===64?'Tour complete! All 64 squares, each visited once.':!legal.length?'Stuck on '+name(last)+' after '+path.length+' squares. Undo, or start over.':path.length+' of 64 squares · '+legal.length+(legal.length===1?' jump':' jumps')+' from '+name(last);
+      ku.disabled=!path.length;kr.disabled=!path.length;kv.disabled=path.length===64||!!timer;
+    };
+    const push=j=>{path.push(j);seen[j]=path.length};
+    const tap=i=>{if(timer)return;if(!path.length||(N[path[path.length-1]].includes(i)&&!seen[i])){push(i);render()}};
+    ku.addEventListener('click',()=>{stop();const j=path.pop();if(j!==undefined)seen[j]=0;render()});
+    kr.addEventListener('click',()=>{stop();path=[];seen.fill(0);render()});
+    kv.addEventListener('click',()=>{
+      if(timer)return;
+      const start=path.length?path.slice():[57],s=new Array(64).fill(0);start.forEach((v,k)=>s[v]=k+1);
+      const p=start.slice();let budget=300000;
+      const deg=j=>N[j].reduce((n,x)=>n+!s[x],0);
+      const go=()=>{if(p.length===64)return true;if(--budget<0)return false;const opts=N[p[p.length-1]].filter(j=>!s[j]).sort((a,b)=>deg(a)-deg(b));for(const j of opts){s[j]=p.length+1;p.push(j);if(go())return true;p.pop();s[j]=0;if(budget<0)return false}return false};
+      if(!go()){ks.textContent='No full tour from here. Undo a few moves and try again.';return}
+      if(!path.length)push(57);
+      if(still){for(let k=path.length;k<64;k++)push(p[k]);render();return}
+      timer=setInterval(()=>{if(path.length>=64){stop();render();return}push(p[path.length]);render()},90);render();
+    });
+    render();
+  }
+  document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{
+    const pre=document.getElementById(b.dataset.copy);const txt=[...pre.childNodes].filter(n=>n!==b).map(n=>n.textContent).join('');
+    try{navigator.clipboard.writeText(txt).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},()=>{b.textContent='Select and copy';})}catch(e){b.textContent='Select and copy'}
+  }));
+}
+</script>
+</body>
+</html>
